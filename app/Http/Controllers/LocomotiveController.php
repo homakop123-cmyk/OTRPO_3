@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Locomotive;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Intervention\Image\Laravel\Facades\Image;
+use Intervention\Image\Encoders\JpegEncoder;
 
 class LocomotiveController extends Controller
 {
@@ -115,13 +117,15 @@ class LocomotiveController extends Controller
     }
 
     // Сохраняет картинку в storage/app/public/locomotives, размер под карточку 600x300
-    private function saveImage($file)
+    private function saveImage(UploadedFile $file): string
     {
         $path = 'locomotives/'.Str::random(20).'.jpg';
 
-        $image = Image::read($file->getRealPath())->cover(600, 300);
+        $image = Image::decodePath($file->getRealPath())
+            ->cover(600, 300)
+            ->encode(new JpegEncoder(quality: 90));
 
-        Storage::disk('public')->put($path, (string) $image->toJpeg());
+        Storage::disk('public')->put($path, $image->toString());
 
         return $path;
     }
