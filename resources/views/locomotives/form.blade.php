@@ -20,7 +20,7 @@
   <div class="col-12">
     <label for="characteristics" class="form-label">Характеристики</label>
     <textarea class="form-control @error('characteristics') is-invalid @enderror" id="characteristics" name="characteristics" rows="4">{{ old('characteristics', $locomotive->characteristics) }}</textarea>
-    <div class="form-text">Каждая характеристика с новой строки в виде «Название: значение».</div>
+    <div class="form-text">Каждая характеристика с новой строки, например: &lt;strong&gt;Тип:&lt;/strong&gt; грузовой тепловоз. Для подсказки можно использовать ссылку &lt;a&gt; с data-bs-toggle="popover".</div>
       </div>
 
   <div class="col-12">

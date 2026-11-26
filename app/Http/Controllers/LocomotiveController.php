@@ -61,8 +61,13 @@ class LocomotiveController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Locomotive $locomotive)
+    public function show(Request $request, Locomotive $locomotive)
     {
+        // Для модального окна (AJAX-запрос) отдаём только содержимое окна
+        if ($request->ajax()) {
+            return view('locomotives.modal', ['locomotive' => $locomotive]);
+        }
+
         return view('locomotives.show', ['locomotive' => $locomotive]);
     }
 

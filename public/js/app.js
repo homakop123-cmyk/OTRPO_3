@@ -3025,11 +3025,50 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
+// ---------- Popover: подсказки внутри модального окна ----------
+function initPopovers() {
+  jquery__WEBPACK_IMPORTED_MODULE_0___default()('[data-bs-toggle="popover"]').each(function () {
+    bootstrap__WEBPACK_IMPORTED_MODULE_1__.Popover.getOrCreateInstance(this);
+  });
+}
+initPopovers();
+
 // ---------- Toast: кнопка "Загрузить" ----------
 var toast = new bootstrap__WEBPACK_IMPORTED_MODULE_1__.Toast(jquery__WEBPACK_IMPORTED_MODULE_0___default()('#download-toast')[0]);
-jquery__WEBPACK_IMPORTED_MODULE_0___default()('.btn-download').on('click', function () {
+jquery__WEBPACK_IMPORTED_MODULE_0___default()(document).on('click', '.btn-download', function () {
   toast.show();
 });
+
+// ---------- Модальное окно: содержимое берём из действия show, переключение стрелками ----------
+var modalElement = jquery__WEBPACK_IMPORTED_MODULE_0___default()('#details-modal')[0];
+var $links = jquery__WEBPACK_IMPORTED_MODULE_0___default()('.btn-details');
+var current = null;
+function openDetails(index) {
+  jquery__WEBPACK_IMPORTED_MODULE_0___default().get($links.eq(index).attr('href'), function (html) {
+    jquery__WEBPACK_IMPORTED_MODULE_0___default()('#details-modal .modal-content').html(html);
+    initPopovers();
+    current = index;
+    bootstrap__WEBPACK_IMPORTED_MODULE_1__.Modal.getOrCreateInstance(modalElement).show();
+  });
+}
+if (modalElement) {
+  $links.on('click', function (e) {
+    e.preventDefault();
+    openDetails($links.index(this));
+  });
+  modalElement.addEventListener('hidden.bs.modal', function () {
+    current = null;
+  });
+  jquery__WEBPACK_IMPORTED_MODULE_0___default()(document).on('keydown', function (e) {
+    if (current === null) return; // окно не открыто
+
+    if (e.key === 'ArrowRight') {
+      openDetails((current + 1) % $links.length);
+    } else if (e.key === 'ArrowLeft') {
+      openDetails((current - 1 + $links.length) % $links.length);
+    }
+  });
+}
 
 // ---------- Валидация форм Bootstrap ----------
 (function () {

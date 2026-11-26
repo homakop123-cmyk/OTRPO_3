@@ -20,7 +20,7 @@
               <h2 class="card-title">{{ $locomotive->name }}</h2>
               <p class="card-text">{{ $locomotive->description }}</p>
               <div class="d-flex flex-wrap gap-2 mt-auto mx-3">
-                <a href="{{ route('locomotives.show', $locomotive) }}" class="btn btn-primary">Подробнее</a>
+                                <a href="{{ route('locomotives.show', $locomotive) }}" class="btn btn-primary btn-details">Подробнее</a>
                 <a href="{{ route('locomotives.edit', $locomotive) }}" class="btn btn-secondary">Изменить</a>
                 <form action="{{ route('locomotives.destroy', $locomotive) }}" method="POST">
                   @csrf
@@ -33,5 +33,12 @@
         </div>
       @endforeach
 
+    </div>
+    
+    <!-- Модальное окно: содержимое загружается из действия show -->
+    <div class="modal" id="details-modal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content"></div>
+      </div>
     </div>
 @endsection
