@@ -3042,13 +3042,32 @@ jquery__WEBPACK_IMPORTED_MODULE_0___default()(document).on('click', '.btn-downlo
 // ---------- Модальное окно: содержимое берём из действия show, переключение стрелками ----------
 var modalElement = jquery__WEBPACK_IMPORTED_MODULE_0___default()('#details-modal')[0];
 var $links = jquery__WEBPACK_IMPORTED_MODULE_0___default()('.btn-details');
-var current = null;
+var current = null; // индекс открытого локомотива (null, если окно закрыто)
+var switching = false; // идёт анимация открытия или переключения
+
+function showDetails(index, html) {
+  switching = true;
+  jquery__WEBPACK_IMPORTED_MODULE_0___default()('#details-modal .modal-content').html(html);
+  initPopovers();
+  current = index;
+  bootstrap__WEBPACK_IMPORTED_MODULE_1__.Modal.getOrCreateInstance(modalElement).show();
+}
 function openDetails(index) {
   jquery__WEBPACK_IMPORTED_MODULE_0___default().get($links.eq(index).attr('href'), function (html) {
-    jquery__WEBPACK_IMPORTED_MODULE_0___default()('#details-modal .modal-content').html(html);
-    initPopovers();
-    current = index;
-    bootstrap__WEBPACK_IMPORTED_MODULE_1__.Modal.getOrCreateInstance(modalElement).show();
+    if (current === null) {
+      // окно закрыто: просто открываем
+      showDetails(index, html);
+    } else {
+      // окно открыто: закрываем и открываем с новым содержимым (анимация fade)
+      modalElement.addEventListener('hidden.bs.modal', function () {
+        showDetails(index, html);
+      }, {
+        once: true
+      });
+      bootstrap__WEBPACK_IMPORTED_MODULE_1__.Modal.getOrCreateInstance(modalElement).hide();
+    }
+  }).fail(function () {
+    switching = false;
   });
 }
 if (modalElement) {
@@ -3056,15 +3075,20 @@ if (modalElement) {
     e.preventDefault();
     openDetails($links.index(this));
   });
+  modalElement.addEventListener('shown.bs.modal', function () {
+    switching = false;
+  });
   modalElement.addEventListener('hidden.bs.modal', function () {
     current = null;
   });
   jquery__WEBPACK_IMPORTED_MODULE_0___default()(document).on('keydown', function (e) {
-    if (current === null) return; // окно не открыто
+    if (current === null || switching) return; // окно закрыто или идёт анимация
 
     if (e.key === 'ArrowRight') {
+      switching = true;
       openDetails((current + 1) % $links.length);
     } else if (e.key === 'ArrowLeft') {
+      switching = true;
       openDetails((current - 1 + $links.length) % $links.length);
     }
   });

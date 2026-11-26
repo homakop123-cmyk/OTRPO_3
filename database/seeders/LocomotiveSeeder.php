@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Locomotive;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 class LocomotiveSeeder extends Seeder
@@ -27,8 +26,7 @@ class LocomotiveSeeder extends Seeder
                 ]),
                 'details' => 'Разработан на Харьковском заводе транспортного машиностроения, опытные секции построены в 1953–1954 годах. Серийно выпускался также на Коломенском и Ворошиловградском заводах. Установлены дизели '.$this->hint('2Д100', 'Дизель 2Д100', 'Двухтактный дизель с оппозитным расположением поршней (поршни движутся навстречу друг другу).').'. С начала 1960-х до середины 1970-х был основным локомотивом на неэлектрифицированных дорогах СССР и заменил паровозы.',
                 'production_start' => '1956-01-01',
-                'image_file' => 'te3.jpg',
-                'image_url' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/TE3-2068_flickr.jpg/250px-TE3-2068_flickr.jpg?utm_source=ru.wikipedia.org&utm_campaign=parser&utm_content=thumbnail',
+                'image_file' => 'TE3.jpg',
             ],
             [
                 'name' => 'ТГ21',
@@ -42,8 +40,7 @@ class LocomotiveSeeder extends Seeder
                 ]),
                 'details' => 'ТГ21 и ТГ22 предназначены для линий узкой колеи. Они водят и грузовые, и пассажирские поезда, а работать могут как в жарком, так и в холодном климате.',
                 'production_start' => null,
-                'image_file' => 'tg21.jpg',
-                'image_url' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/TG21-001_at_Lyudinovsky_Locomotive_Plant_%28cropped%29.jpg/250px-TG21-001_at_Lyudinovsky_Locomotive_Plant_%28cropped%29.jpg?utm_source=ru.wikipedia.org&utm_campaign=parser&utm_content=thumbnail',
+                'image_file' => 'TG21.jpg',
             ],
             [
                 'name' => '3ТЭ25К2М',
@@ -58,8 +55,7 @@ class LocomotiveSeeder extends Seeder
                 ]),
                 'details' => 'Основная часть локомотивов 3ТЭ25К2М эксплуатируется в России.',
                 'production_start' => '2017-01-01',
-                'image_file' => '3te25k2m.jpg',
-                'image_url' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/%D0%A2%D0%B5%D0%BF%D0%BB%D0%BE%D0%B2%D0%BE%D0%B7_3%D0%A2%D0%AD25%D0%9A_%C2%AB%D0%9F%D0%B5%D1%80%D0%B5%D1%81%D0%B2%D0%B5%D1%82%C2%BB.jpg/250px-%D0%A2%D0%B5%D0%BF%D0%BB%D0%BE%D0%B2%D0%BE%D0%B7_3%D0%A2%D0%AD25%D0%9A_%C2%AB%D0%9F%D0%B5%D1%80%D0%B5%D1%81%D0%B2%D0%B5%D1%82%C2%BB.jpg?utm_source=ru.wikipedia.org&utm_campaign=parser&utm_content=thumbnail',
+                'image_file' => '3TE25K2M.jpg',
             ],
             [
                 'name' => 'ТЭП60',
@@ -73,8 +69,7 @@ class LocomotiveSeeder extends Seeder
                 ]),
                 'details' => 'В 1970–80-х годах ТЭП60 был основным пассажирским тепловозом СССР и самым быстрым тепловозом своего времени.',
                 'production_start' => '1960-01-01',
-                'image_file' => 'tep60.jpg',
-                'image_url' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/DieselLoco_tep60-1000.jpg/250px-DieselLoco_tep60-1000.jpg?utm_source=ru.wikipedia.org&utm_campaign=parser&utm_content=thumbnail',
+                'image_file' => 'TEP60.jpg'
             ],
             [
                 'name' => 'ТЭП70У',
@@ -88,22 +83,16 @@ class LocomotiveSeeder extends Seeder
                 ]),
                 'details' => 'ТЭП70У отличается от ТЭП70БС более мощным дизель-генератором и отсутствием электроотопления состава.',
                 'production_start' => null,
-                'image_file' => 'tep70u.jpg',
-                'image_url' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/%D0%A2%D0%AD%D0%9F70%D0%A3-014%2C_%D0%B4%D0%B5%D0%BF%D0%BE_%D0%A1%D1%83%D1%80%D0%B3%D1%83%D1%82.jpg/250px-%D0%A2%D0%AD%D0%9F70%D0%A3-014%2C_%D0%B4%D0%B5%D0%BF%D0%BE_%D0%A1%D1%83%D1%80%D0%B3%D1%83%D1%82.jpg?utm_source=ru.wikipedia.org&utm_campaign=parser&utm_content=thumbnail',
+                'image_file' => 'TEP70Y.jpg',
             ],
         ];
 
         foreach ($locomotives as $item) {
-            $image = null;
+            $image = 'locomotives/'.$item['image_file'];
 
-            $response = Http::withUserAgent('Mozilla/5.0')->get($item['image_url']);
+            Storage::disk('public')->put($image, file_get_contents(database_path('seeders/images/'.$item['image_file'])));
 
-            if ($response->successful()) {
-                $image = 'locomotives/'.$item['image_file'];
-                Storage::disk('public')->put($image, $response->body());
-            }
-
-            unset($item['image_url'], $item['image_file']);
+            unset($item['image_file']);
 
             Locomotive::create($item + ['image' => $image]);
         }

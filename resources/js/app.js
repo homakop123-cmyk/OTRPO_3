@@ -20,14 +20,32 @@ $(document).on('click', '.btn-download', function () {
 // ---------- Модальное окно: содержимое берём из действия show, переключение стрелками ----------
 const modalElement = $('#details-modal')[0];
 const $links = $('.btn-details');
-let current = null;
+let current = null;     // индекс открытого локомотива (null, если окно закрыто)
+let switching = false;  // идёт анимация открытия или переключения
+
+function showDetails(index, html) {
+  switching = true;
+  $('#details-modal .modal-content').html(html);
+  initPopovers();
+  current = index;
+  Modal.getOrCreateInstance(modalElement).show();
+}
 
 function openDetails(index) {
   $.get($links.eq(index).attr('href'), function (html) {
-    $('#details-modal .modal-content').html(html);
-    initPopovers();
-    current = index;
-    Modal.getOrCreateInstance(modalElement).show();
+    if (current === null) {
+      // окно закрыто: просто открываем
+      showDetails(index, html);
+    } else {
+      // окно открыто: закрываем и открываем с новым содержимым (анимация fade)
+      modalElement.addEventListener('hidden.bs.modal', function () {
+        showDetails(index, html);
+      }, { once: true });
+
+      Modal.getOrCreateInstance(modalElement).hide();
+    }
+  }).fail(function () {
+    switching = false;
   });
 }
 
@@ -37,16 +55,22 @@ if (modalElement) {
     openDetails($links.index(this));
   });
 
+  modalElement.addEventListener('shown.bs.modal', function () {
+    switching = false;
+  });
+
   modalElement.addEventListener('hidden.bs.modal', function () {
     current = null;
   });
 
   $(document).on('keydown', function (e) {
-    if (current === null) return; // окно не открыто
+    if (current === null || switching) return; // окно закрыто или идёт анимация
 
     if (e.key === 'ArrowRight') {
+      switching = true;
       openDetails((current + 1) % $links.length);
     } else if (e.key === 'ArrowLeft') {
+      switching = true;
       openDetails((current - 1 + $links.length) % $links.length);
     }
   });
