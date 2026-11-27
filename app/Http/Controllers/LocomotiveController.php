@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Locomotive;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Intervention\Image\Laravel\Facades\Image;
@@ -49,6 +50,8 @@ class LocomotiveController extends Controller
             'name', 'type', 'description', 'characteristics', 'details', 'production_start',
         ]));
 
+        $locomotive->user_id = $request->user()->id;
+
         if ($request->hasFile('image')) {
             $locomotive->image = $this->saveImage($request->file('image'));
         }
@@ -76,6 +79,8 @@ class LocomotiveController extends Controller
      */
     public function edit(Locomotive $locomotive)
     {
+        Gate::authorize('update-locomotive', $locomotive);
+
         return view('locomotives.edit', ['locomotive' => $locomotive]);
     }
 
@@ -84,6 +89,8 @@ class LocomotiveController extends Controller
      */
     public function update(Request $request, Locomotive $locomotive)
     {
+        Gate::authorize('update-locomotive', $locomotive);
+
         $request->validate([
             'name' => 'required|max:255',
             'type' => 'required|max:255',
@@ -116,9 +123,39 @@ class LocomotiveController extends Controller
      */
     public function destroy(Locomotive $locomotive)
     {
+        Gate::authorize('delete-locomotive', $locomotive);
+
         $locomotive->delete();
 
-        return redirect()->route('locomotives.index')->with('status', 'Локомотив удалён');
+        return back()->with('status', 'Локомотив удалён');
+    }
+
+    /**
+     * Restore the specified soft deleted resource (только администратор).
+     */
+    public function restore(Locomotive $locomotive)
+    {
+        Gate::authorize('restore-locomotive');
+
+        $locomotive->restore();
+
+        return back()->with('status', 'Локомотив восстановлен');
+    }
+
+    /**
+     * Permanently remove the specified resource (только администратор).
+     */
+    public function forceDelete(Locomotive $locomotive)
+    {
+        Gate::authorize('force-delete-locomotive', $locomotive);
+
+        if ($locomotive->image) {
+            Storage::disk('public')->delete($locomotive->image);
+        }
+
+        $locomotive->forceDelete();
+
+        return back()->with('status', 'Локомотив удалён навсегда');
     }
 
     // Сохраняет картинку в storage/app/public/locomotives, размер под карточку 600x300

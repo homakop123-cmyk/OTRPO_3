@@ -15,10 +15,31 @@
         <div class="logo">Л</div>
         <span class="site-name">Локопедия</span>
       </a>
-      <ul class="navbar-nav">
-        <li class="nav-item">
-          <a href="{{ route('locomotives.create') }}" class="btn btn-primary">Добавить локомотив</a>
-        </li>
+      <ul class="navbar-nav flex-row align-items-center gap-2">
+        @auth
+          <li class="nav-item">
+            <a href="{{ route('users.index') }}" class="btn btn-secondary">Пользователи</a>
+          </li>
+          <li class="nav-item">
+            <a href="{{ route('users.show', auth()->user()) }}" class="btn btn-secondary">{{ auth()->user()->username }}</a>
+          </li>
+          <li class="nav-item">
+            <a href="{{ route('locomotives.create') }}" class="btn btn-primary">Добавить локомотив</a>
+          </li>
+          <li class="nav-item">
+            <form action="{{ route('logout') }}" method="POST">
+              @csrf
+              <button type="submit" class="btn btn-secondary">Выйти</button>
+            </form>
+          </li>
+        @else
+          <li class="nav-item">
+            <a href="{{ route('login') }}" class="btn btn-secondary">Войти</a>
+          </li>
+          <li class="nav-item">
+            <a href="{{ route('register') }}" class="btn btn-primary">Регистрация</a>
+          </li>
+        @endauth
       </ul>
     </div>
   </nav>

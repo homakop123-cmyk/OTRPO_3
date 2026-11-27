@@ -3,37 +3,7 @@
 @section('content')
     <h1>Локомотивы</h1>
 
-    <!-- Сетка Bootstrap: колонки 1 (xs), 2 (sm), 3 (lg), 5 (xxxl); отступы растут на md, xl, xxl -->
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxxl-5 g-2 g-md-3 g-xl-4 g-xxl-5 cards">
-
-      @foreach ($locomotives as $locomotive)
-        <!-- Карточка -->
-        <div class="col">
-          <div class="card h-100">
-            <div class="card-media">
-              @if ($locomotive->image)
-                <img src="{{ asset('storage/'.$locomotive->image) }}" class="card-img-top img-fluid" alt="{{ $locomotive->name }}">
-              @endif
-              <span class="badge">{{ $locomotive->type }}</span>
-            </div>
-            <div class="card-body d-flex flex-column">
-              <h2 class="card-title">{{ $locomotive->name }}</h2>
-              <p class="card-text">{{ $locomotive->description }}</p>
-              <div class="d-flex flex-wrap gap-2 mt-auto mx-3">
-                                <a href="{{ route('locomotives.show', $locomotive) }}" class="btn btn-primary btn-details">Подробнее</a>
-                <a href="{{ route('locomotives.edit', $locomotive) }}" class="btn btn-secondary">Изменить</a>
-                <form action="{{ route('locomotives.destroy', $locomotive) }}" method="POST">
-                  @csrf
-                  @method('DELETE')
-                  <button type="submit" class="btn btn-danger">Удалить</button>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-      @endforeach
-
-    </div>
+    @include('locomotives.list')
     
     <!-- Модальное окно: содержимое загружается из действия show -->
     <div class="modal fade" id="details-modal" tabindex="-1" aria-hidden="true">
