@@ -21,6 +21,9 @@
             <a href="{{ route('users.index') }}" class="btn btn-secondary">Пользователи</a>
           </li>
           <li class="nav-item">
+            <a href="{{ route('feed') }}" class="btn btn-secondary">Лента</a>
+          </li>
+          <li class="nav-item">
             <a href="{{ route('users.show', auth()->user()) }}" class="btn btn-secondary">{{ auth()->user()->username }}</a>
           </li>
           <li class="nav-item">

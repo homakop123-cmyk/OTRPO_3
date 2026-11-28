@@ -71,7 +71,9 @@ class LocomotiveController extends Controller
             return view('locomotives.modal', ['locomotive' => $locomotive]);
         }
 
-        return view('locomotives.show', ['locomotive' => $locomotive]);
+        $comments = $locomotive->comments()->with('user')->latest()->get();
+
+        return view('locomotives.show', ['locomotive' => $locomotive, 'comments' => $comments]);
     }
 
     /**
@@ -156,6 +158,18 @@ class LocomotiveController extends Controller
         $locomotive->forceDelete();
 
         return back()->with('status', 'Локомотив удалён навсегда');
+    }
+    
+    /**
+     * Лента: новые локомотивы друзей по дате создания.
+     */
+    public function feed(Request $request)
+    {
+        $locomotives = Locomotive::whereIn('user_id', $request->user()->friends()->pluck('users.id'))
+            ->latest()
+            ->get();
+
+        return view('locomotives.feed', ['locomotives' => $locomotives]);
     }
 
     // Сохраняет картинку в storage/app/public/locomotives, размер под карточку 600x300
